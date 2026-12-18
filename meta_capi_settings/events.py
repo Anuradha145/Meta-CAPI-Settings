@@ -9,10 +9,15 @@ from frappe.utils import get_datetime, now_datetime
 
 
 STATUS_EVENTS = {
+	"New": ("Lead", "lead"),
+	"Contacted": ("Lead", "lead"),
+	"Nurture": ("Qualified Lead", "qualified"),
 	"Qualified": ("Qualified Lead", "qualified"),
+	"Converted": ("Qualified Lead", "qualified"),
 	"Junk": ("Bad Lead", "bad"),
 	"Unqualified": ("Bad Lead", "bad"),
 }
+
 MAX_ATTEMPTS = 5
 MAX_EVENT_AGE = timedelta(days=7)
 
