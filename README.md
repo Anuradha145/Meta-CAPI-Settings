@@ -1,6 +1,6 @@
 # Meta CAPI Settings
 
-Frappe custom app for sending `Lead`, `Qualified Lead`, and `Bad Lead` events from
+Frappe custom app for sending `Lead`, `Contacted`, `Qualified Lead`, and `Bad Lead` events from
 Frappe CRM to Meta Conversions API.
 
 ## Safety defaults
@@ -40,12 +40,13 @@ Remove the test event code, turn off Test Mode, and get approval before producti
 
 | Frappe CRM condition | Meta event |
 | --- | --- |
-| `New`, `Contacted` | `Lead` |
-| `Nurture`, `Qualified`, `Converted` or a CRM Deal is created | `Qualified Lead` |
-| `Junk`, `Unqualified` | `Bad Lead` |
+| Lead created / status changes to `New` or `Contacted` | `Lead` |
+| Status changes to `Nurture`, `Qualified` or `Converted`, or a CRM Deal is created | `Qualified Lead` |
+| Status changes to `Junk` or `Unqualified` | `Bad Lead` |
 
-Changing between statuses in the same group does not send another event. A status
-change sends an event only when it moves the lead to a different Meta classification.
+Each recognized status change creates its own event log, including changes between
+statuses that share a Meta event mapping. Event IDs include the status so each log
+is uniquely identified. Creating a CRM Deal creates a separate `Qualified Lead` log.
 
 Tokens are stored in a Password field and are never committed to this repository.
 

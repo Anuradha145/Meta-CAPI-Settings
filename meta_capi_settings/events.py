@@ -10,12 +10,12 @@ from frappe.utils import get_datetime, now_datetime
 
 STATUS_EVENTS = {
 	"New": ("Lead", "lead"),
-	"Contacted": ("Lead", "lead"),
-	"Nurture": ("Qualified Lead", "qualified"),
+	"Contacted": ("Lead", "contacted"),
+	"Nurture": ("Qualified Lead", "nurture"),
 	"Qualified": ("Qualified Lead", "qualified"),
-	"Converted": ("Qualified Lead", "qualified"),
-	"Junk": ("Bad Lead", "bad"),
-	"Unqualified": ("Bad Lead", "bad"),
+	"Converted": ("Qualified Lead", "converted"),
+	"Junk": ("Bad Lead", "junk"),
+	"Unqualified": ("Bad Lead", "unqualified"),
 }
 
 MAX_ATTEMPTS = 5
@@ -40,10 +40,14 @@ def handle_lead_update(doc, method=None):
 
 
 def _status_event_for_transition(previous_status, current_status):
-	"""Return an event only when a status change crosses Meta classifications."""
-	current_event = STATUS_EVENTS.get(current_status)
-	if current_event and current_event != STATUS_EVENTS.get(previous_status):
-		return current_event
+	"""Return a mapped event for every CRM status change, including custom statuses."""
+	if current_status and previous_status != current_status:
+		if current_status in STATUS_EVENTS:
+			return STATUS_EVENTS[current_status]
+		status_type = frappe.db.get_value("CRM Lead Status", current_status, "type")
+		event_name = {"Won": "Qualified Lead", "Lost": "Bad Lead"}.get(status_type, "Lead")
+		suffix = re.sub(r"[^a-z0-9]+", "_", (current_status or "status").lower()).strip("_")
+		return event_name, suffix or "status"
 	return None
 
 
@@ -57,7 +61,7 @@ def handle_deal_after_insert(doc, method=None):
 		None,
 	)
 	if lead_name:
-		queue_event(lead_name, "Qualified Lead", "qualified", event_time=doc.creation)
+		queue_event(lead_name, "Qualified Lead", "deal_qualified", event_time=doc.creation)
 
 
 def queue_event(lead_name, event_name, suffix, event_time=None):

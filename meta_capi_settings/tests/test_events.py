@@ -12,19 +12,20 @@ from meta_capi_settings.events import (
 
 def test_status_mapping():
 	assert STATUS_EVENTS["New"] == ("Lead", "lead")
-	assert STATUS_EVENTS["Contacted"] == ("Lead", "lead")
-	assert STATUS_EVENTS["Nurture"] == ("Qualified Lead", "qualified")
+	assert STATUS_EVENTS["Contacted"] == ("Lead", "contacted")
+	assert STATUS_EVENTS["Nurture"] == ("Qualified Lead", "nurture")
 	assert STATUS_EVENTS["Qualified"] == ("Qualified Lead", "qualified")
-	assert STATUS_EVENTS["Converted"] == ("Qualified Lead", "qualified")
-	assert STATUS_EVENTS["Junk"] == ("Bad Lead", "bad")
-	assert STATUS_EVENTS["Unqualified"] == ("Bad Lead", "bad")
+	assert STATUS_EVENTS["Converted"] == ("Qualified Lead", "converted")
+	assert STATUS_EVENTS["Junk"] == ("Bad Lead", "junk")
+	assert STATUS_EVENTS["Unqualified"] == ("Bad Lead", "unqualified")
 
 
-def test_same_meta_classification_does_not_emit_another_event():
-	assert _status_event_for_transition("New", "Contacted") is None
-	assert _status_event_for_transition("Nurture", "Qualified") is None
-	assert _status_event_for_transition("Qualified", "Converted") is None
-	assert _status_event_for_transition("Junk", "Unqualified") is None
+def test_each_status_change_emits_its_mapped_event():
+	assert _status_event_for_transition("New", "Contacted") == ("Lead", "contacted")
+	assert _status_event_for_transition("Nurture", "Qualified") == ("Qualified Lead", "qualified")
+	assert _status_event_for_transition("Qualified", "Converted") == ("Qualified Lead", "converted")
+	assert _status_event_for_transition("Junk", "Unqualified") == ("Bad Lead", "unqualified")
+	assert _status_event_for_transition("Contacted", "Contacted") is None
 
 
 def test_crossing_meta_classifications_emits_new_event():
